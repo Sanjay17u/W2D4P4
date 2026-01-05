@@ -1,45 +1,101 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { useEffect, useState } from 'react'
+import { TextInput, View, StyleSheet, Text, ActivityIndicator } from 'react-native'
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+
+const DATA = [
+'Apple',
+'Banana',
+'Orange',
+'Mango',
+'Pineapple',
+'Grapes',
+'Strawberry',
+'Watermelon',
+]
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+
+  const [text, setText] = useState('')
+  const [debouncedText, setDebouncedText] = useState('')
+  const [filteredList, setFilteredList] = useState(DATA)
+  const [loading, setLoading] = useState(false)
+
+  
+  useEffect(() => {
+
+  if (text === '') {
+      setDebouncedText('')
+      setFilteredList(DATA)
+      setLoading(false)
+      return
+    }
+    
+  setLoading(true)
+    
+  const timer = setTimeout(() => {
+    setDebouncedText(text)
+  }, 2000)
+    
+
+  return () => clearTimeout(timer)
+}, [text])
+
+  
+  useEffect(function () {
+
+    if (debouncedText === '') {
+      return
+    } 
+
+    const mainFunc = DATA.filter(function (item) {
+      return item.toLowerCase().includes(debouncedText.toLowerCase())
+    })
+
+    setFilteredList(mainFunc)
+    setLoading(false)
+  }, [debouncedText])
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+    <>
+      <View style={styles.conatainer} >
+        <TextInput placeholder='Type Something...' onChangeText={setText} value={text} style={styles.mainInput} />
+
+        {loading && <ActivityIndicator size="large" color="white" />}
+
+        {!loading &&
+          filteredList.map((item, index) => {
+            return <Text key={index} style={styles.mainText}>{ item }</Text>
+          })
+        }
+      </View>
+    </>
+  )
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
 
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
+export default App
+
 
 const styles = StyleSheet.create({
-  container: {
+  conatainer: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'black'
   },
-});
 
-export default App;
+  mainInput: {
+    width: '80%',
+    borderWidth: 1,
+    borderColor: 'gray',
+    borderRadius: 10,
+    color: 'white'
+  },
+
+  mainText: {
+    color: 'white',
+    fontWeight: '800',
+    fontSize: 20,
+    marginBottom: 20
+  }
+})
